@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mistletoe Route</title>
+<meta name="claude:search" content="A playable retro handheld-style adventure about a Christmas date night through the East Village and Lower East Side, with turn-based battles against dachshunds, a napkin dash and a 1000 kisses mini game. It sits on a page about the small product team that made it, with an interactive map of the real route. Green four-shade pixel art in a handheld console shell, playable with touch or keyboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b130c;--panel:#122016;--panel2:#182a1d;--ink:#e8f1d2;--mute:#a3b694;--g:#9bbc0f;--g2:#8bac0f;--g3:#306230;--red:#ff5a66;--line:#26382b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--g)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;flex-wrap:wrap}
+.logo{font:700 16px Silkscreen,monospace;color:var(--g);letter-spacing:.02em}
+.top nav{display:flex;gap:18px;flex-wrap:wrap}
+.top nav a{color:var(--mute);text-decoration:none;font-size:15px}
+.top nav a:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,470px);grid-template-areas:"intro con" "quest con";gap:20px 48px;padding:12px 0 64px;align-items:start}
+.intro{grid-area:intro;align-self:end}
+.con{grid-area:con}
+.quest{grid-area:quest}
+h1{font:700 clamp(36px,5.6vw,64px)/1.05 Silkscreen,monospace;margin:0 0 16px;overflow-wrap:break-word}
+h2{font:700 clamp(28px,4vw,40px)/1.08 Silkscreen,monospace;margin:0 0 10px}
+.lede{font-size:18px;color:var(--mute);max-width:52ch;margin:0}
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.k{font:700 13px Silkscreen,monospace;color:var(--g);margin:0 0 6px}
+#goal{font-size:19px;font-weight:600;margin:0 0 16px;color:var(--ink)}
+#steps{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:6px}
+#steps li{display:flex;gap:10px;align-items:baseline;color:var(--mute);font-size:15px}
+#steps li::before{content:"";flex:none;width:10px;height:10px;border:2px solid var(--g3);border-radius:2px;transform:translateY(1px)}
+#steps li.done{color:var(--ink)}
+#steps li.done::before{background:var(--g);border-color:var(--g)}
+#steps li.now{color:var(--ink);font-weight:600}
+#steps li.now::before{border-color:var(--red);background:var(--red)}
+#dogs{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 14px;padding:0}
+#dogs li{font:13px Silkscreen,monospace;padding:4px 8px;border-radius:6px;background:var(--panel2);color:var(--mute)}
+#dogs li.got{background:var(--g3);color:var(--ink)}
+.keys{font-size:14px;color:var(--mute);margin:0}
+/* console */
+.shell{background:linear-gradient(#dcd8cd,#c6c2b5);border-radius:22px 22px 70px 22px;padding:18px 18px 26px;box-shadow:0 40px 90px #000c,inset 0 -6px 0 #0002;max-width:470px;margin:0 auto;color:#3d4038;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.bezel{background:#51574d;border-radius:10px 10px 36px 10px;padding:12px 22px 14px}
+.blbl{display:flex;align-items:center;gap:8px;font:10px Silkscreen,monospace;color:#c8ccb8;margin-bottom:8px}
+.led{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+#scr{display:block;width:100%;aspect-ratio:160/144;image-rendering:pixelated;background:#9bbc0f;border-radius:3px;touch-action:none;cursor:pointer}
+.brand{font:700 16px Silkscreen,monospace;margin:12px 4px 16px;color:#3d4038}
+.brand span{color:#a8324a}
+.pad{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.dpad{width:132px;height:132px;position:relative;touch-action:none}
+.dpad i{position:absolute;background:#2a2d28;border-radius:7px;box-shadow:0 4px 0 #161815}
+.dpad .h{left:0;right:0;top:44px;height:44px}
+.dpad .v{top:0;bottom:0;left:44px;width:44px}
+.dpad b{position:absolute;width:0;height:0;border:7px solid transparent;opacity:.5}
+.dpad .tu{left:59px;top:8px;border-bottom-color:#888}.dpad .td{left:59px;bottom:8px;border-top-color:#888}
+.dpad .tl{top:59px;left:8px;border-right-color:#888}.dpad .tr{top:59px;right:8px;border-left-color:#888}
+.mid{display:flex;justify-content:center;gap:10px;align-self:end;padding-bottom:4px}
+.pill{border:0;background:#8d8a80;color:#efece4;font:10px Silkscreen,monospace;padding:8px 12px;border-radius:20px;transform:rotate(-22deg);min-height:32px}
+.ab{display:flex;gap:12px;transform:rotate(-22deg);padding-right:4px}
+.btn{width:58px;height:58px;border-radius:50%;background:#a8324a;border:0;color:#f6e4e7;font:700 15px Silkscreen,monospace;box-shadow:0 4px 0 #6a1d2d;touch-action:none;cursor:pointer}
+.btn.on,.pill.on{transform:translateY(3px);box-shadow:0 1px 0 #6a1d2d}
+.ab .btn.b{margin-top:22px}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--g);outline-offset:3px}
+/* sections */
+section.band{padding:72px 0;border-top:1px solid var(--line)}
+.sub{color:var(--mute);max-width:60ch;margin:0 0 32px;font-size:17px}
+.crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.card canvas{width:64px;height:64px;image-rendering:pixelated;border-radius:8px;background:#9bbc0f}
+.card .role{font:700 12px Silkscreen,monospace;color:var(--g)}
+.card h3{margin:0;font:700 22px Silkscreen,monospace}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.card.lead{background:var(--g3);border-color:var(--g3)}
+.card.lead .role{color:#d6f07a}.card.lead p{color:#dfeccb}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:start}
+.start{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 20px;font-size:15px}
+.start span{background:var(--panel);border:1px solid var(--line);padding:6px 10px;border-radius:8px}
+.start em{font-style:normal;color:var(--mute)}
+#map{width:100%;height:auto;display:block;background:#0f1b11;border-radius:14px;border:1px solid var(--line)}
+#map .pin{cursor:pointer}
+#map .pin:hover circle,#map .pin.sel circle{stroke:#fff;stroke-width:3}
+.detail{position:sticky;top:20px}
+.detail h3{font:700 26px Silkscreen,monospace;margin:0 0 6px}
+.detail .addr{font-size:17px;margin:0 0 14px}
+.detail .what{color:var(--mute);margin:0 0 14px}
+.tag{display:inline-block;font:700 12px Silkscreen,monospace;padding:5px 10px;border-radius:6px;background:var(--panel2);color:var(--g)}
+.tag.next{background:var(--red);color:#2a0a0e}
+.nav{margin:0 0 20px}.navrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mbtn{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}.mbtn:hover{border-color:var(--g)}.mbtn.hot{background:var(--g);color:#0f380f;border-color:var(--g)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.plist{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:4px}
+.plist button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;width:100%;padding:8px 10px;border-radius:8px;font-size:15px;box-sizing:border-box}
+.plist button:hover,.plist button.sel{background:var(--panel2)}
+.plist small{color:var(--mute);text-align:right}
+.prd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.prd ul{margin:0;padding-left:20px;color:var(--mute)}
+.prd li{margin-bottom:6px}
+.cta{display:inline-block;margin-top:18px;background:var(--g);color:#0f380f;font:700 15px Silkscreen,monospace;padding:14px 20px;border-radius:10px;text-decoration:none}
+footer{padding:28px 0 48px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px}
+#gate[hidden]{display:none}
+#gate form{width:min(380px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;display:grid;gap:14px;text-align:center}
+#gate h2{font-size:30px;margin:0}
+#gate p{margin:0;color:var(--mute)}
+#gate input{font:16px "DM Sans",sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;text-align:center}
+#gate button{font:700 15px Silkscreen,monospace;min-height:44px;border:0;border-radius:10px;background:var(--g);color:#0f380f;cursor:pointer}
+#gerr{color:var(--red)!important;min-height:1.5em}
+@media(max-width:860px){
+.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "con" "quest";padding-bottom:40px}
+.mapgrid,.prd{grid-template-columns:minmax(0,1fr)}
+.detail{position:static}
+section.band{padding:52px 0}
+}
+@media(max-width:420px){.wrap{padding:0 14px}.shell{padding:14px 14px 22px}.bezel{padding:10px 14px 12px}.dpad{width:120px;height:120px}.dpad .h{top:40px;height:40px}.dpad .v{left:40px;width:40px}.dpad .tu,.dpad .td{left:53px}.dpad .tl,.dpad .tr{top:53px}.btn{width:52px;height:52px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="gate"><form id="gform" autocomplete="off"><h2>Mistletoe Route</h2><p>A little game for tonight. What's the password?</p><label for="gpw" class="k" style="margin:0">Password</label><input id="gpw" name="gpw" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="submit">Let me in</button><p id="gerr" aria-live="polite"></p></form></div>
+<div class="wrap">
+<header class="top">
+  <div class="logo">MISTLETOE ROUTE</div>
+  <nav><a href="#play">Play</a><a href="#route">Route map</a><a href="#crew">The crew</a></nav>
+</header>
+
+<main class="hero" id="play">
+  <div class="intro">
+    <h1>Jon and Evy's Xmas date night</h1>
+    <p class="lede">Tonight's plan: the L from Brooklyn to 1st Av, drinks at The Rabbit Books and Bar, a napkin emergency at Ralph's, dinner at Supper, and 1000 kisses at Pianos. Five dachshunds get in the way.</p>
+  </div>
+
+  <div class="con">
+    <div class="shell">
+      <div class="bezel">
+        <div class="blbl"><span class="led"></span>BATTERY FULL OF HOLIDAY SPIRIT</div>
+        <canvas id="scr" aria-label="Game screen" role="img"></canvas>
+      </div>
+      <div class="brand">Mistletoe <span>Pocket</span></div>
+      <div class="pad">
+        <div class="dpad" id="dpad" aria-label="Direction pad"><i class="h"></i><i class="v"></i><b class="tu"></b><b class="td"></b><b class="tl"></b><b class="tr"></b></div>
+        <div class="mid"><button class="pill" id="bstart" type="button">START</button><button class="pill" id="bmap" type="button">MAP</button></div>
+        <div class="ab"><button class="btn b" id="bb" type="button" aria-label="B button">B</button><button class="btn a" id="ba" type="button" aria-label="A button">A</button></div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="quest">
+    <div class="qcard" aria-live="polite">
+      <p class="k">Current quest</p>
+      <p id="goal">Press A or START to begin</p>
+      <ol id="steps"></ol>
+      <p class="k">Dachshunds calmed <span id="dogn">0/5</span></p>
+      <ul id="dogs"></ul>
+      <p class="keys">Side quests are optional: pick SKIP or press B to pass on any dachshund except Sally and Muzu. On the street, B opens the map. Keyboard: arrows or WASD to walk, Z, Space or Enter for A, X or Esc for B. On a phone, tap the screen for A.</p>
+    </div>
+  </aside>
+</main>
+
+
+<section class="band" id="route">
+  <h2>The route, for real</h2>
+  <p class="sub">Every stop is a real place, placed on the game map where it actually sits. Tap a pin to see the address and open it in Google Maps. The red ring is where you are in the game right now.</p>
+  <div class="start"><span>Williamsburg home</span><em>then</em><span>L train from Bedford Av</span><em>to</em><span>1st Av, at 14th St</span></div>
+  <div class="nav"><p class="k">Navigate tonight in Google Maps</p><div class="navrow"><a class="mbtn" id="g1" target="_blank" rel="noopener">1. L train to 1st Av</a><a class="mbtn hot" id="g2" target="_blank" rel="noopener">2. Walk the date route</a><a class="mbtn" id="g3" target="_blank" rel="noopener">3. Pianos back to Bedford Av</a></div></div>
+  <div class="mapgrid">
+    <div>
+      <svg id="map" viewBox="0 0 380 520" role="img" aria-label="Map of the East Village and Lower East Side route"></svg>
+      <div class="legend"><span><i style="background:#ff5a66"></i>The date</span><span><i style="background:#9bbc0f"></i>Dachshund side quests (skippable)</span><span><i style="background:#e8f1d2"></i>Snack stops</span><span><i style="background:#fff;border:3px solid #ff5a66"></i>You</span></div>
+    </div>
+    <div class="detail qcard" id="detail">
+      <p class="k">Place</p>
+      <h3 id="dn">Tap a pin</h3>
+      <p class="addr" id="da">Each pin is a real spot in the East Village or Lower East Side.</p>
+      <p class="what" id="dw"></p>
+      <span class="tag" id="ds">12 places</span>
+      <div class="navrow" id="dl" hidden><a class="mbtn hot" id="dmap" target="_blank" rel="noopener">Open in Google Maps</a><a class="mbtn" id="dwalk" target="_blank" rel="noopener">Walk here</a></div>
+      <ul class="plist" id="plist"></ul>
+    </div>
+  </div>
+</section>
+<section class="band" id="crew">
+  <h2>The crew</h2>
+  <p class="sub">Six makers, one deadline: tonight. The PM set the plan, the agents built it in parallel, and the designer made sure every pixel had taste.</p>
+  <div class="crew" id="crewgrid"></div>
+</section>
+
+</div>
+<footer><div class="wrap">Places checked December 20, 2026. Tonight's opening hours weren't checked, so call ahead before you go.</div></footer>
+
+<script>
+{
+const C=['#0f380f','#306230','#8bac0f','#9bbc0f'],RED='#c0392b';
+const PAL={'0':C[0],'1':C[1],'2':C[2],'3':C[3],r:RED};
+const SC=4,W=160,H=144,T=16;
+const cv=document.getElementById('scr');cv.width=W*SC;cv.height=H*SC;
+const ctx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+function spr(rows){const c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const x=c.getContext('2d');rows.forEach((r,y)=>{[...r].forEach((ch,i)=>{if(PAL[ch]){x.fillStyle=PAL[ch];x.fillRect(i,y,1,1)}})});return c}
+function flip(c){const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(c,0,0);return d}
+function mk(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const R=(col,a,b,ww,hh)=>{x.fillStyle=col;x.fillRect(a,b,ww,hh)};fn(R,x);return c}
+
+/* ---------- sprites ---------- */
+const JD=["....00000000....","...0111111110...","...0111111110...","...0000000000...","...0333333330...","...0303333030...","...0333333330...","....03333330....","....00000000....","...0111rr1110...","..011111111110..","..031111111130..","..031111111130..","...0111001110...","...0222002220...","...0000..0000..."];
+const JU=JD.map((r,i)=>i>=4&&i<=7?r.replace(/3/g,'1'):r);
+const JSd=JD.map((r,i)=>i===5?"...0333333030...":r);
+const HD=[".....000000.....","....01111110....","...0111111110...","..011333333110..","..013333333310..","..013033330310..","..013333333310..","..011333r33110..","..011003300110..","...0rrrrrrrr0...","..022222222220..","..032222222230..","..022222222220..","...0222002220...","...0111001110...","...0000..0000..."];
+const HU=HD.map((r,i)=>i>=3&&i<=8?r.replace(/[3r]/g,'1'):r);
+const HSd=HD.map((r,i)=>i===5?"..013333330310..":r);
+const ROBOT=[".......r........",".......0........","...0000000000...","...0222222220...","...0200220020...","...0222222220...","...0220000220...","...0222222220...","...0000000000...","....01111110....","..001133331100..","..011131131110..","..011133331110..","....01111110....","....010..010....","....000..000...."];
+const HEART=[".rr.rr.","rrrrrrr","rrrrrrr",".rrrrr.","..rrr..","...r..."];
+const S_={};
+S_.jd=spr(JD);S_.ju=spr(JU);S_.jr=spr(JSd);S_.jl=flip(S_.jr);
+S_.hd=spr(HD);S_.hu=spr(HU);S_.hr=spr(HSd);S_.hl=flip(S_.hr);
+S_.dr=mk(16,16,R=>{R(C[0],0,8,2,1);R(C[0],1,9,12,5);R(C[1],2,10,10,3);R(C[0],2,14,2,1);R(C[0],10,14,2,1);R(C[0],10,5,5,6);R(C[1],11,6,3,4);R(C[0],13,7,3,3);R(C[1],14,8,1,1);R(C[0],10,6,2,6);R(C[3],12,7,1,1)});S_.dl=flip(S_.dr);S_.robot=spr(ROBOT);S_.heart=spr(HEART);
+
+/* ---------- tiles ---------- */
+const TL={};
+TL.R=mk(T,T,R=>{R(C[3],0,0,T,T);for(let i=0;i<8;i++)R(C[2],(i*5+3)%15,(i*7+2)%15,1,1)});
+TL.S=mk(T,T,R=>{R(C[2],0,0,T,T);R(C[1],0,0,T,1);R(C[1],0,0,1,T);R(C[1],8,8,8,1);R(C[1],8,8,1,8);R(C[3],3,4,1,1);R(C[3],12,11,1,1)});
+TL.P=mk(T,T,R=>{R(C[2],0,0,T,T);for(const[a,b]of[[2,3],[9,2],[5,9],[12,10],[1,13]]){R(C[1],a,b,1,2);R(C[1],a+2,b,1,2);R(C[1],a+1,b-1,1,2)}});
+TL.T=mk(T,T,R=>{R(C[2],0,0,T,T);R(C[0],7,8,2,8);R(C[1],3,3,10,6);R(C[0],2,2,12,1);R(C[0],2,2,1,7);R(C[0],13,2,1,7);R(C[0],2,9,12,1);R(C[3],4,3,8,2);R(C[3],5,6,2,1);R(C[3],10,6,2,1)});
+function roof(v){return mk(T,T,R=>{R(v?C[1]:C[2],0,0,T,T);for(let y=2;y<T;y+=4)R(v?C[0]:C[1],0,y,T,1);if(v===2){R(C[3],3,5,3,3);R(C[3],10,9,3,3)}})}
+TL.B0=roof(0);TL.B1=roof(1);TL.B2=roof(2);
+function facade(v,lit){return mk(T,T,R=>{R(v?C[1]:C[0],0,0,T,T);R(C[0],0,15,T,1);for(const a of[2,10]){R(C[0],a-1,3,6,7);R(lit?C[2]:C[3],a,4,4,5);R(C[1],a,6,4,1)}if(lit===1)for(let i=0;i<8;i++)R(i%2?RED:C[3],i*2+1,1,1,1);if(lit===2)for(let i=0;i<8;i++)R(i%2?C[3]:RED,i*2+1,1,1,1)})}
+TL.F0=facade(0,0);TL.F1=facade(1,0);TL.FL1=facade(1,1);TL.FL2=facade(1,2);
+TL.D=mk(T,T,R=>{R(C[1],0,0,T,T);for(let i=0;i<8;i++)R(i%2?C[3]:RED,i*2,1,2,4);R(C[0],0,5,T,1);R(C[0],4,7,8,9);R(C[2],5,8,6,8);R(C[3],9,12,1,1)});
+TL.L=mk(T,T,R=>{R(C[1],0,0,T,T);R(C[0],1,1,14,14);for(let y=4;y<15;y+=3)R(C[2],3,y,10,1);R(C[3],5,2,6,1)});
+const XTREE=mk(32,40,R=>{R(C[0],14,32,4,8);const lay=[[16,2,2],[12,8,8],[9,13,14],[6,19,20],[3,25,26]];for(const[x,y,w]of lay){R(C[0],x-1,y,w+2,8);R(C[1],x,y,w,7)}R(C[3],14,0,4,4);R(RED,15,1,2,2);[[12,11],[19,12],[10,17],[16,16],[22,18],[8,23],[14,22],[20,24],[25,24],[6,29],[12,28],[18,30],[24,29],[28,30]].forEach(([a,b],i)=>R(i%2?RED:C[3],a,b,2,2))});
+const XTREE2=mk(32,40,(R,x)=>{x.drawImage(XTREE,0,0);[[12,11],[19,12],[10,17],[16,16],[22,18],[8,23],[14,22],[20,24],[25,24],[6,29],[12,28],[18,30],[24,29],[28,30]].forEach(([a,b],i)=>R(i%2?C[3]:RED,a,b,2,2))});
+
+function dogArt(coat,acc){return mk(62,36,(R,x)=>{const cut=(a,b)=>x.clearRect(a,b,1,1);const body=coat==='wire'?C[2]:C[1],dk=C[0];
+if(coat==='long'){R(dk,0,11,7,3);R(dk,1,14,6,2);R(C[1],2,12,4,2)}else{R(dk,1,13,6,2);R(dk,5,15,3,2)}
+R(dk,5,15,40,11);R(body,6,16,38,9);cut(5,15);cut(5,25);R(dk,6,16,1,1);R(dk,6,24,1,1);R(dk,34,25,10,2);R(body,34,24,9,2);
+if(coat==='short')R(C[2],10,17,28,1);
+if(coat==='wire'){for(let i=0;i<16;i++)R(C[1],8+((i*7)%34),17+((i*5)%7),1,1);for(let i=0;i<10;i++)R(dk,7+i*4,14,2,1)}
+for(const lx of[8,13,36,41]){R(dk,lx,26,4,3);R(dk,lx-1,28,5,1)}
+if(coat==='long')for(let i=0;i<17;i++)R(dk,8+i*2,26,1,1+(i%2));
+R(dk,42,7,13,13);R(body,43,8,11,11);cut(54,7);R(dk,53,8,1,1);
+R(dk,52,12,10,7);R(body,53,13,8,5);R(dk,60,12,2,3);R(dk,55,17,5,1);
+if(coat==='long'){R(dk,42,10,6,14);R(C[1],43,11,4,12);for(let i=0;i<3;i++)R(dk,42+i*2,24,1,2)}else R(dk,42,10,5,11);
+R(C[3],49,11,3,3);R(dk,50,12,2,2);
+if(coat==='wire'){R(C[1],48,9,5,1);R(C[1],53,18,7,3);R(dk,54,20,1,2);R(dk,57,20,1,2);R(dk,59,19,1,2)}
+R(C[3],44,19,9,2);
+if(acc==='glasses'){R(dk,47,10,7,1);R(dk,47,15,7,1);R(dk,47,10,1,6);R(dk,53,10,1,6);R(dk,54,12,2,1)}
+if(acc==='tinsel')for(let i=0;i<19;i++)R(i%2?RED:C[3],8+i*2,17+(i%2)*2,2,2);
+if(acc==='hat'){R(dk,43,2,12,6);R(RED,44,3,10,4);R(RED,51,0,4,3);R(C[2],43,6,12,2);R(C[2],54,0,2,2)}
+if(acc==='ticket'){R(C[3],56,19,6,5);R(dk,57,20,4,1);R(dk,57,22,2,1)}
+if(acc==='crown'){R(dk,44,1,11,6);R(C[3],45,2,9,4);R(C[3],45,0,2,2);R(C[3],49,0,2,2);R(C[3],53,0,2,2);R(RED,46,3,2,2);R(RED,50,3,2,2);R(RED,18,15,14,3)}
+})}
+
+/* ---------- world ---------- */
+const MW=38,MH=52;
+const AV=[{x:4,n:'2ND AVE'},{x:12,n:'1ST AVE',s:'ALLEN ST'},{x:18,n:'LUDLOW ST',from:36},{x:22,n:'AVE A',s:'ESSEX ST'},{x:33,n:'AVE B',s:'CLINTON ST'}];
+const ST=[{y:2,n:'14TH ST'},{y:8,n:'11TH ST'},{y:12,n:'10TH ST'},{y:16,n:'9TH ST'},{y:22,n:'7TH ST'},{y:30,n:'2ND ST'},{y:36,n:'HOUSTON ST'},{y:42,n:'STANTON ST'},{y:48,n:'RIVINGTON ST'}];
+const G=[];for(let y=0;y<MH;y++)G.push(Array(MW).fill('B'));
+const set=(x,y,v)=>{if(x>=0&&y>=0&&x<MW&&y<MH)G[y][x]=v};
+for(const a of AV)for(let y=(a.from?a.from-1:0);y<MH;y++){if(G[y][a.x-1]==='B')set(a.x-1,y,'S');if(G[y][a.x+1]==='B')set(a.x+1,y,'S')}
+for(const s of ST)for(let x=0;x<MW;x++){if(G[s.y-1][x]==='B')set(x,s.y-1,'S');if(G[s.y+1][x]==='B')set(x,s.y+1,'S')}
+for(const a of AV)for(let y=(a.from?a.from:0);y<MH;y++)set(a.x,y,'R');
+for(const s of ST)for(let x=0;x<MW;x++)set(x,s.y,'R');
+if(true){for(let y=14;y<=20;y++)for(let x=24;x<=31;x++)set(x,y,'P');for(const[x,y]of[[25,15],[30,15],[25,19],[30,19],[24,17],[31,17],[29,20]])set(x,y,'T');for(const[x,y]of[[27,16],[28,16],[27,17],[28,17]])set(x,y,'X')}
+const PL={
+ lstop:{n:'1st Av L station',a:'14th St at 1st Ave',d:[10,0],t:'story',no:1,what:'Where the night starts in Manhattan, one stop from Bedford Av.'},
+ rabbit:{n:'The Rabbit Books and Bar',a:'170 Avenue A at 11th St',d:[24,6],t:'story',no:2,what:'Drinks, then Sally, a short-haired dachshund with reading glasses, starts the first battle.'},
+ ralph:{n:"Ralph's Famous Italian Ices",a:'145 Avenue A at 9th St',d:[20,14],t:'story',no:3,what:'Evy gets a nosebleed on the walk. Jon has 10 seconds to get napkins here.'},
+ supper:{n:'Supper',a:'156 E 2nd St, between Avenues A and B',d:[27,28],t:'story',no:4,what:'Dinner by candlelight. Vibes fully restored.'},
+ pianos:{n:'Pianos',a:'158 Ludlow St, between Stanton and Rivington',d:[20,45],t:'story',no:5,what:'If they still feel good: beat Muzu, the big boss, then 1000 kisses before heading home.'},
+ tree:{n:'Tompkins Square Park tree',a:'Avenue A to B, 7th to 10th St',d:[27,16],t:'side',dog:'camilla',what:'Side quest: Camilla, long-haired, is wearing the tree tinsel.'},
+ veselka:{n:'Veselka',a:'144 2nd Ave at 9th St',d:[6,18],t:'side',dog:'snoopy',what:'Side quest: Snoopy, long-haired, guards the last plate of pierogi.'},
+ katz:{n:"Katz's Delicatessen",a:'205 E Houston St at Ludlow St',d:[16,38],t:'side',dog:'alpacino',what:'Side quest: Al Pacino, wire-haired, lost his ticket and blames you.'},
+ russ:{n:'Russ & Daughters',a:'179 E Houston St',d:[14,38],t:'snack',lines:['JON: One bagel. We split it.','EVY: You split it. I eat it.'],what:'Snack stop: split a bagel for a Vibes boost.'},
+ candy:{n:'Economy Candy',a:'108 Rivington St',d:[20,50],t:'snack',lines:[`EVY: I'm buying the gummy worms. Don't look at me like that.`,`JON: I'm looking at you like I want half.`],what:'Snack stop: gummy worms for a Vibes boost.'}
+};
+const doorAt={};for(const k in PL){if(k==='tree'||k==='meat')continue;const[x,y]=PL[k].d;set(x,y,k==='lstop'?'L':'D');doorAt[x+','+y]=k}
+const tile=(x,y)=>x<0||y<0||x>=MW||y>=MH?'B':G[y][x];
+const walk=t=>t==='R'||t==='S'||t==='P';
+const isB=t=>t==='B'||t==='D'||t==='L';
+
+const DOGS={
+ sally:{n:'SALLY',nm:'Sally',lv:4,hp:28,coat:'short',acc:'glasses',sp:'SPOILER ALERT',fl:'She told you how it ends.',intro:'SALLY: You dog-eared a page. I saw that.',win:'SALLY curls up on a very long Russian novel.'},
+ snoopy:{n:'SNOOPY',nm:'Snoopy',lv:5,hp:30,coat:'long',acc:'hat',sp:'BUTTER PAWS',fl:'Your coat is buttery now.',intro:'SNOOPY: Last plate of pierogi. Back off.',win:'SNOOPY shares one. Just one.'},
+ alpacino:{n:'AL PACINO',nm:'Al Pacino',lv:7,hp:38,coat:'wire',acc:'ticket',sp:'BIG MONOLOGUE',fl:'Four minutes about a pickle. You teared up a little.',intro:'AL PACINO: I lost my ticket. I think it was you.',win:'AL PACINO finds the ticket. He was sitting on it.'},
+ camilla:{n:'CAMILLA',nm:'Camilla',lv:6,hp:34,coat:'long',acc:'tinsel',sp:'TINSEL WHIP',fl:'Sparkly. It hurt your pride.',intro:'CAMILLA: This tinsel? Mine. I am wearing it.',win:'CAMILLA gives the tinsel back. Most of it.'},
+ muzu:{n:'MUZU',nm:'Muzu',lv:10,hp:48,coat:'wire',acc:'crown',boss:1,sp:'THE BOSS STARE',fl:'Unblinking. You apologize for nothing.',intro:'MUZU: Nobody gets to the kisses without going through me.',win:'MUZU steps aside. The boss approves. Barely.'}
+};
+for(const k in DOGS)DOGS[k].art=dogArt(DOGS[k].coat,DOGS[k].acc);
+const FLAV={'SIDEWAYS BARK':'Somehow it came from behind you.','SOCK HEIST':'One sock is gone. Forever.','GUILT TRIP EYES':'You feel bad and you did nothing.','ZOOMIES LAP':'Three laps. Zero reason.'};
+
+/* ---------- state ---------- */
+function ent(x,y,dir){return{x,y,fx:x,fy:y,t:1,dir}}
+function fresh(){return{mode:'title',f:{},vibes:60,max:60,dogs:[],napkins:null,nose:null,j:ent(10,1,'d'),h:ent(9,1,'r'),meat:Object.assign(ent(4,26,'d'),{alive:false,cool:60}),banner:null,lastArea:''}}
+let S=fresh(),busy=false,dlg=null,menu=null,B=null,K=null,lockDir=false,fr=0;
+
+/* ---------- input ---------- */
+const held={u:0,d:0,l:0,r:0,a:0,b:0},tap={},P={};let prev={};let canvasTap=false;
+const KEYS={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',KeyZ:'a',Enter:'a',Space:'a',KeyX:'b',Escape:'b',Backspace:'b'};
+let inView=true;
+new IntersectionObserver(es=>{inView=es[0].intersectionRatio>.4},{threshold:[0,.4,1]}).observe(cv);
+addEventListener('keydown',e=>{const k=KEYS[e.code];if(!k||!inView)return;if(e.target!==document.body&&!(e.target.closest&&e.target.closest('.shell')))return;if(e.target.tagName==='BUTTON'&&(e.code==='Enter'||e.code==='Space'))return;e.preventDefault();if(!held[k])tap[k]=1;held[k]=1});
+addEventListener('keyup',e=>{const k=KEYS[e.code];if(k)held[k]=0});
+addEventListener('blur',()=>{for(const k in held)held[k]=0});
+function hold(el,k){const on=e=>{e.preventDefault();el.setPointerCapture?.(e.pointerId);held[k]=1;tap[k]=1;el.classList.add('on')};const off=()=>{held[k]=0;el.classList.remove('on')};el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);el.addEventListener('keydown',e=>{if(e.code==='Enter'||e.code==='Space'){e.preventDefault();tap[k]=1}})}
+hold(document.getElementById('ba'),'a');hold(document.getElementById('bb'),'b');hold(document.getElementById('bstart'),'a');
+document.getElementById('bmap').addEventListener('click',()=>document.getElementById('route').scrollIntoView({behavior:reduce?'auto':'smooth'}));
+const dp=document.getElementById('dpad');let dpId=null;
+function dpSet(e){const r=dp.getBoundingClientRect();const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);held.u=held.d=held.l=held.r=0;if(Math.hypot(dx,dy)<10)return;const k=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');if(!prev[k])tap[k]=1;held[k]=1}
+dp.addEventListener('pointerdown',e=>{e.preventDefault();dpId=e.pointerId;dp.setPointerCapture?.(e.pointerId);dpSet(e)});
+dp.addEventListener('pointermove',e=>{if(e.pointerId===dpId)dpSet(e)});
+const dpOff=()=>{dpId=null;held.u=held.d=held.l=held.r=0};
+dp.addEventListener('pointerup',dpOff);dp.addEventListener('pointercancel',dpOff);dp.addEventListener('lostpointercapture',dpOff);
+cv.addEventListener('pointerdown',e=>{e.preventDefault();tap.a=1;canvasTap=true});
+function readInput(){for(const k in held)P[k]=!!(tap[k]||(held[k]&&!prev[k]));for(const k in tap)delete tap[k]}
+function heldDir(){return held.u?'u':held.d?'d':held.l?'l':held.r?'r':null}
+const DIR={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+
+/* ---------- dialog & menu ---------- */
+function wrap(s){const out=[];let line='';for(const w of s.split(' ')){if((line?line+' '+w:w).length>17){if(line)out.push(line);line=w}else line=line?line+' '+w:w}if(line)out.push(line);return out}
+function say(...msgs){return new Promise(res=>{const pages=[];for(const m of msgs){const ls=wrap(m);for(let i=0;i<ls.length;i+=3)pages.push(ls.slice(i,i+3))}dlg={pages,i:0,ch:0,res}})}
+let lastI=0;function choose(opts,hint,keep){return new Promise(res=>{menu={opts,i:keep?lastI:0,res,hint,keep}})}
+async function offer(){return(await choose(['BATTLE','SKIP'],'B SKIP'))===0}
+function updDlg(){const pg=dlg.pages[dlg.i],tot=pg.join('').length;if(dlg.ch<tot)dlg.ch+=reduce?tot:1.5;if(P.a||P.b){if(dlg.ch<tot)dlg.ch=tot;else if(dlg.i<dlg.pages.length-1){dlg.i++;dlg.ch=0}else{const r=dlg.res;dlg=null;r()}}}
+function updMenu(){const n=menu.opts.length;if(P.u)menu.i=(menu.i+n-1)%n;if(P.d)menu.i=(menu.i+1)%n;if(P.a){const m=menu;menu=null;if(m.keep)lastI=m.i;m.res(m.i)}else if(P.b){const m=menu;menu=null;m.res(-1)}}
+
+function run(fn){busy=true;Promise.resolve().then(fn).catch(err=>console.error(err)).finally(()=>{busy=false;lockDir=true;syncUI();save()})}
+
+/* ---------- story ---------- */
+function target(){const f=S.f;if(!f.started)return null;if(!f.rabbit)return'rabbit';if(S.nose)return'ralph';if(!f.supper)return'supper';if(!f.pianos)return'pianos';return null}
+function goalText(){const f=S.f;if(S.mode==='title')return'Press A or START to begin';if(!f.started)return'Leaving Brooklyn';if(!f.rabbit)return'Walk to The Rabbit Books and Bar, Avenue A at 11th St';if(S.nose)return"Napkins! Get to Ralph's, Avenue A at 9th St";if(!f.ralph)return'Head south on Avenue A toward dinner';if(!f.supper)return'Dinner at Supper, E 2nd St between A and B';if(!f.pianos)return'Feeling good? Pianos, on Ludlow St below Stanton';return'Home, on the L. You made it.'}
+
+async function intro(){
+ S.mode='home';
+ await say('Williamsburg home. It is snowing. Obviously.',`JON: You look great. I'm wearing the good socks. So we're even.`,`EVY: The good socks? I'm honored. Scarf on, let's go.`);
+ S.mode='train';
+ await say('The L from Bedford Av. One stop to Manhattan.','A man across the aisle is eating a whole rotisserie chicken. Respect.',`EVY: A bookstore that's also a bar. Finally, a place that gets me.`,`JON: You're going to buy a book and never read it.`,`EVY: I'm going to buy two.`);
+ S.mode='map';S.f.started=1;S.lastArea='';syncUI();
+ await say('1st Av, at 14th St.','First stop: The Rabbit Books and Bar, 170 Avenue A at 11th St.','Directions: south on 1st Ave to 11th St, then east to Avenue A.','The bar at the bottom shows the next stop. Press B anytime for the map.');
+}
+
+async function door(id){
+ const f=S.f,p=PL[id];
+ if(id==='lstop'){await say('1st Av L station. Home is that way. The night is this way.');return}
+ if(id==='rabbit'){
+  if(f.rabbit){await say('The Rabbit Books and Bar. Sally is asleep on the poetry shelf.');return}
+  await say('THE RABBIT BOOKS AND BAR, 170 Avenue A.','Two mulled somethings, please.','A short-haired dachshund in reading glasses guards the poetry shelf.',DOGS.sally.intro);
+  const won=await battle('sally',false);
+  if(!won){await say('Sally is still mad. Step back into the bar to try again.');return}
+  f.rabbit=1;syncUI();
+  await say('EVY: That dog had notes. Dinner?',`JON: Supper, on 2nd St. I'm starving and I like you.`,'Next: Supper, 156 E 2nd St.','Directions: south on Avenue A to 2nd St, then a few steps east.');return}
+ if(id==='ralph'){
+  if(S.nose){S.nose=null;f.ralph=1;S.napkins='yes';S.vibes=Math.min(S.max,S.vibes+15);syncUI();
+   await say(`RALPH'S FAMOUS ITALIAN ICES, 145 Avenue A.`,'JON grabs a fistful of napkins and, out of guilt, a lemon ice.','EVY: Napkins AND ices? Look at you, overachiever.',`JON: I panicked. You're welcome.`,'Vibes went up!','Next: Supper, 156 E 2nd St. Keep going south on Avenue A to 2nd St.');return}
+  if(f.ralph){await say(S.napkins==='yes'?`Ralph's. The napkin heroes of Avenue A.`:`Ralph's. Next time, faster.`);return}
+  await say(`Ralph's Famous Italian Ices. Ices in December? Bold.`);return}
+ if(id==='supper'){
+  if(!f.rabbit){await say('SUPPER. Drinks first. Rabbit Books is up on Avenue A at 11th St.');return}
+  if(S.nose){await say(`EVY: Napkins first. I'm cute, not invincible.`);return}
+  if(f.supper){await say('Supper. The candle is still going.');return}
+  f.supper=1;S.vibes=S.max;syncUI();
+  await say('SUPPER, 156 E 2nd St.',`Candles. Pasta. Jon steals one bite of Evy's. Evy steals three back.`,`JON: Best night I've had all year. Don't make it weird.`,`EVY: Too late. It's weird. I'm into it.`,'Vibes fully restored!','Still feeling good? Next: Pianos, 158 Ludlow St.','Directions: south on Avenue A, cross Houston, west to Ludlow, then south past Stanton.');return}
+ if(id==='pianos'){
+  if(!f.supper){await say('PIANOS. Dinner first. A night has an order.');return}
+  if(S.vibes<S.max/2){await say(`Vibes are at ${S.vibes}/${S.max}. Not quite feeling it.`,'A calm dachshund always helps.');return}
+  if(!f.muzu){await say('PIANOS, 158 Ludlow St.','A band is playing something loud and sincere.','Blocking the door: MUZU, wire-haired, crowned, the big boss of Ludlow St.',DOGS.muzu.intro);
+   const won=await battle('muzu',false);
+   if(!won){await say('MUZU is unimpressed. Step back to the door to try again.');return}
+   f.muzu=1;syncUI()}
+  await say('New house rule, effective tonight: 1000 kisses before you go home.','EVY: 1000? Pace yourself, champ.',`JON: I've trained my whole life for this.`,'Tap A fast to build passion. Press B to grab the mistletoe.');
+  await kissGame();
+  f.pianos=1;syncUI();
+  await say('1000! The band stops. Somebody claps. It might be sarcastic.','The L home. Hand in hand. Snow still falling.');
+  f.home=1;S.mode='end';return}
+ if(p.t==='snack'){if(S.f['ate_'+id]){await say(`${p.n}. You already ate here. Restraint. Wow.`);return}S.f['ate_'+id]=1;S.vibes=Math.min(S.max,S.vibes+15);syncUI();await say(`${p.n.toUpperCase()}, ${p.a}.`,...p.lines,'Vibes went up!');return}
+ const dog=p.dog;
+ if(S.dogs.includes(dog)){await say(`${p.n}. ${DOGS[dog].nm} is napping. Good dog.`);return}
+ await say(`${p.n.toUpperCase()}, ${p.a}.`,DOGS[dog].intro,'Side quest! Battle, or skip it?');
+ if(!await offer()){await say(`Skipped. ${DOGS[dog].n} will be here if you change your mind.`);return}
+ await battle(dog,true);
+}
+
+
+/* ---------- battle ---------- */
+async function battle(id,canRun){
+ const d=DOGS[id];
+ B={d,hp:d.hp,dh:d.hp,dv:S.vibes,weak:1,anim:0,dogBlink:0,youBlink:0,shake:0};
+ S.mode='battle';
+ await say(`${d.n} wants to play!`);
+ for(;;){
+  const m=await choose(['BELLY RUB','SHARE SNACK','BABY VOICE','SLOW DANCE'],canRun?'B RUN':'',true);
+  if(m<0){if(canRun){await say(`You backed away slowly. ${d.n} is still zooming.`);S.mode='map';B=null;return false}await say(`No running. ${d.n} is blocking the door.`);continue}
+  await yourMove(m);
+  if(B.hp<=0){await say(`${d.n} is calm!`,d.win,'Vibes went up!');S.vibes=Math.min(S.max,S.vibes+15);if(!S.dogs.includes(id))S.dogs.push(id);S.mode='map';B=null;syncUI();return true}
+  await dogMove();
+  if(S.vibes<=0){await say('The vibes ran out.','You both need a minute and a snack.');S.vibes=30;S.mode='map';B=null;return false}
+ }
+}
+function hit(n){B.hp=Math.max(0,B.hp-Math.round(n));B.dogBlink=24}
+function heal(n){S.vibes=Math.min(S.max,S.vibes+n)}
+async function yourMove(m){const d=B.d;
+ if(m===0){await say('JON used BELLY RUB!');if(Math.random()<.22){await say(`${d.n} rolled away. Rude.`);return}hit(rnd(9,14)*B.weak);await say(pick(['A back leg is kicking!','Maximum relaxation.']));}
+ if(m===1){await say('EVY used SHARE SNACK!');hit(Math.ceil(d.hp/2));heal(5);await say(`It's super effective! ${d.n} took it very gently.`)}
+ if(m===2){await say('EVY used BABY VOICE!','Who is a good boy?');B.weak=Math.min(1.8,B.weak+.4);await say(`${d.n}'s guard dropped. Cringe, but it worked.`)}
+ if(m===3){await say('YOU TWO used SLOW DANCE!');heal(14);await say('The vibes are immaculate.')}
+}
+async function dogMove(){const d=B.d;const mv=Math.random()<.35?d.sp:pick(Object.keys(FLAV));
+ await say(`${d.n} used ${mv}!`);
+ const dmg=rnd(3,6)+Math.floor(d.lv/3);B.shake=12;B.youBlink=20;S.vibes=Math.max(0,S.vibes-dmg);
+ await say(mv===d.sp?d.fl:FLAV[mv]);}
+
+/* ---------- kisses ---------- */
+function kissGame(){return new Promise(res=>{K={n:0,streak:0,last:-99,mult:1,parts:[],lean:0,mist:null,next:200,pop:null,done:0,res};S.mode='kiss'})}
+function updKiss(){
+ if(K.done){if(++K.done>70){const r=K.res;K.res=null;r&&r()}return}
+ if(P.a){const gap=fr-K.last;K.streak=gap<24?K.streak+1:Math.max(0,K.streak-3);K.last=fr;K.mult=1+Math.min(9,Math.floor(K.streak/4));K.n+=K.mult;K.lean=6;for(let i=0;i<Math.min(3,K.mult);i++)K.parts.push({x:76+rnd(-10,10),y:70,vy:-.6-Math.random(),life:60})}
+ if(fr-K.last>40&&fr%10===0&&K.streak>0){K.streak--;K.mult=1+Math.min(9,Math.floor(K.streak/4))}
+ if(K.mist){K.mist.life--;if(P.b){K.n+=50;K.pop={t:'+50',life:50};for(let i=0;i<12;i++)K.parts.push({x:K.mist.x+rnd(-8,8),y:44,vy:-.4-Math.random(),life:70});K.mist=null}else if(K.mist.life<=0)K.mist=null}
+ else if(--K.next<=0){K.mist={x:rnd(16,132),life:130};K.next=rnd(240,420)}
+ if(K.lean>0)K.lean--;
+ for(const p of K.parts){p.y+=p.vy;p.life--}K.parts=K.parts.filter(p=>p.life>0);
+ if(K.pop&&--K.pop.life<=0)K.pop=null;
+ if(K.n>=1000){K.n=1000;K.done=1}
+}
+
+/* ---------- movement ---------- */
+function dirFrom(ax,ay,bx,by){return bx>ax?'r':bx<ax?'l':by>ay?'d':by<ay?'u':null}
+function facing(){const[dx,dy]=DIR[S.j.dir];return[S.j.x+dx,S.j.y+dy]}
+function trigger(nx,ny){
+ const t=tile(nx,ny);
+ if(t==='D'||t==='L'){run(()=>door(doorAt[nx+','+ny]));return true}
+ if(t==='X'){run(()=>door('tree'));return true}
+ return false}
+function tryMove(d){const J=S.j,H=S.h;J.dir=d;const[dx,dy]=DIR[d];const nx=J.x+dx,ny=J.y+dy;
+ if(trigger(nx,ny))return;
+ if(!walk(tile(nx,ny)))return;
+ H.fx=H.x;H.fy=H.y;H.dir=dirFrom(H.x,H.y,J.x,J.y)||H.dir;H.x=J.x;H.y=J.y;H.t=0;
+ J.fx=J.x;J.fy=J.y;J.x=nx;J.y=ny;J.t=0}
+function areaName(x,y){const a=AV.find(a=>Math.abs(x-a.x)<=1&&(!a.from||y>=a.from-1));const s=ST.find(s=>Math.abs(y-s.y)<=1&&!(s.y===16&&x>=24&&x<=31));const an=a?(y>=35&&a.s?a.s:a.n):'';if(x>=24&&x<=31&&y>=14&&y<=20)return'TOMPKINS SQ PARK';return an&&s?an+' & '+s.n:an||(s?s.n:'')}
+function onArrive(){const n=areaName(S.j.x,S.j.y);if(n&&n!==S.lastArea){S.banner={t:n,life:110}}if(n)S.lastArea=n;
+ if(S.f.rabbit&&!S.f.ralph&&!S.nose&&S.j.y>=10&&!busy)run(async()=>{await say(`EVY: Uh. Jon? Don't freak out.`,`Evy's nose is bleeding. Dry winter air strikes again.`,`JON: I'm freaking out. NAPKINS. Ralph's is right there!`,'10 seconds. Go!');S.nose={t:600}});
+ syncPos()}
+
+function update(){
+ if(dlg)updDlg();
+ else if(menu)updMenu();
+ else if(S.mode==='title'){if(P.a&&!busy)run(intro)}
+ else if(S.mode==='end'){if(P.a&&!busy){S=fresh();syncUI();syncPos()}}
+ else if(S.mode==='kiss'&&K)updKiss();
+ else if(S.mode==='map'&&!busy){
+  const d=heldDir();if(!d)lockDir=false;
+  if(S.showMap){if(P.a||P.b)S.showMap=false}
+  else if(P.b){S.showMap=true}
+  else if(S.j.t>=1){if(P.a){const[fx,fy]=facing();trigger(fx,fy)}else if(d&&!lockDir)tryMove(d)}
+ }
+ for(const e of[S.j,S.h])if(e.t<1){e.t=Math.min(1,e.t+1/8);if(e===S.j&&e.t>=1)onArrive()}
+ const m=S.meat;if(m.t<1)m.t=Math.min(1,m.t+1/12);
+ if(S.mode==='map'&&!busy&&m.alive&&m.t>=1&&--m.cool<=0){m.cool=rnd(30,90);const d=pick('udlr'),[dx,dy]=DIR[d],nx=m.x+dx,ny=m.y+dy;m.dir=d;if(nx>=3&&nx<=5&&ny>=23&&ny<=35&&walk(tile(nx,ny))&&!(nx===S.j.x&&ny===S.j.y)&&!(nx===S.h.x&&ny===S.h.y)){m.fx=m.x;m.fy=m.y;m.x=nx;m.y=ny;m.t=0}}
+ if(S.nose&&!busy&&S.mode==='map'&&!dlg){if(--S.nose.t<=0)run(async()=>{S.nose=null;S.f.ralph=1;S.napkins='scarf';S.vibes=Math.max(1,S.vibes-5);await say(`Too slow! Evy used Jon's scarf.`,`EVY: It's fine. It matches my outfit now.`,'JON: Keep it. It looks better on you anyway.','Next: Supper, 156 E 2nd St. South on Avenue A to 2nd St.')})}
+ if(S.banner&&--S.banner.life<=0)S.banner=null;
+ if(B){if(B.anim<30)B.anim++;if(B.dogBlink)B.dogBlink--;if(B.youBlink)B.youBlink--;if(B.shake)B.shake--;B.dh+=(B.hp-B.dh)*.12;B.dv+=(S.vibes-B.dv)*.12}
+}
+
+/* ---------- drawing ---------- */
+const Rf=(col,x,y,w,h)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,h)};
+function tx(s,x,y,col=C[0],size=8,fam='ps',align='left'){ctx.fillStyle=col;ctx.font=`${size}px ${fam==='ps'?'"Press Start 2P"':'Silkscreen'},monospace`;ctx.textBaseline='top';ctx.textAlign=align;ctx.fillText(s,x,y);ctx.textAlign='left'}
+const flakes=Array.from({length:42},()=>({x:Math.random()*W,y:Math.random()*H,s:.2+Math.random()*.5,w:Math.random()*6}));
+function snow(col){if(reduce)return;for(const f of flakes){f.y+=f.s;f.x+=Math.sin((fr+f.w*40)/40)*.2;if(f.y>H){f.y=-2;f.x=Math.random()*W}Rf(col,Math.round(f.x),Math.round(f.y),f.s>.5?2:1,f.s>.5?2:1)}}
+const lerp=e=>[(e.fx+(e.x-e.fx)*e.t)*T,(e.fy+(e.y-e.fy)*e.t)*T];
+function entSpr(who,e){const d=e.dir;return S_[who+(d==='u'?'u':d==='d'?'d':d==='l'?'l':'r')]}
+function box(y,h){Rf(C[0],2,y,156,h);Rf(C[3],4,y+2,152,h-4);Rf(C[0],6,y+3,148,1);Rf(C[0],6,y+h-4,148,1)}
+function drawDlg(){box(96,46);const pg=dlg.pages[dlg.i];let left=Math.floor(dlg.ch);pg.forEach((l,i)=>{const s=l.slice(0,Math.max(0,left));left-=l.length;tx(s,10,102+i*12)});if(dlg.ch>=pg.join('').length&&(fr>>4)%2)Rf(C[0],146,134,6,3),Rf(C[0],147,137,4,1),Rf(C[0],148,138,2,1)}
+function drawMenu(){box(96,46);menu.opts.forEach((o,i)=>{tx(o,20,102+i*9);if(i===menu.i){Rf(C[0],10,102+i*9,2,7);Rf(C[0],12,103+i*9,2,5);Rf(C[0],14,104+i*9,2,3)}});if(menu.hint)tx(menu.hint,150,129,C[1],8,'sk','right')}
+function bar(x,y,w,pct){Rf(C[0],x,y,w,5);Rf(C[3],x+1,y+1,w-2,3);Rf(pct<.25?RED:C[1],x+1,y+1,Math.max(0,(w-2)*pct),3)}
+function couple(x,y,s,face){ctx.drawImage(face==='u'?S_.ju:S_.jd,x,y,16*s,16*s);ctx.drawImage(face==='u'?S_.hu:S_.hd,x+14*s,y,16*s,16*s)}
+
+function drawTitle(){Rf(C[3],0,0,W,H);for(let i=0;i<10;i++)Rf(C[2],0,118+i*3,W,1);snow(C[2]);
+ tx('MISTLETOE',80,22,C[0],16,'ps','center');tx('ROUTE',80,42,C[1],16,'ps','center');
+ tx('A XMAS DATE NIGHT QUEST',80,64,C[1],8,'sk','center');
+ ctx.drawImage(S_.jr,46,76,32,32);ctx.drawImage(S_.hl,82,76,32,32);ctx.drawImage(S_.heart,77,72);
+ ctx.drawImage(S_.dr,16,100);ctx.drawImage(S_.dl,128,100);
+ if((fr>>5)%2)tx('PRESS A',80,124,C[0],8,'ps','center')}
+function drawHome(){Rf(C[2],0,0,W,H);Rf(C[1],0,84,W,60);for(let x=0;x<W;x+=16)Rf(C[0],x,84,1,60);Rf(C[0],0,84,W,2);
+ Rf(C[3],14,14,54,44);Rf(C[0],16,16,50,40);Rf(C[3],40,16,2,40);Rf(C[3],16,35,50,2);
+ for(let i=0;i<12;i++)Rf(C[3],(18+i*13+fr*.3*(i%3+1))%48+17,(i*17+fr*.4)%38+17,1,1);
+ ctx.drawImage(XTREE,108,30,32,40);
+ Rf(C[0],12,66,56,20);Rf(C[3],14,68,52,10);
+ ctx.drawImage(S_.jd,66,52,32,32);ctx.drawImage(S_.hd,86,52,32,32)}
+function drawTrain(){Rf(C[1],0,0,W,H);Rf(C[0],0,10,W,38);for(let i=0;i<6;i++)Rf(C[2],((i*40-fr*3)%200+200)%200-20,26+(i%3)*6,22,1);
+ for(const x of[4,58,112])Rf(C[2],x,10,2,38);Rf(C[3],0,48,W,3);Rf(C[2],0,86,W,14);Rf(C[0],0,86,W,2);for(const x of[30,124])Rf(C[3],x,0,3,86);
+ Rf(C[3],70,56,20,20);Rf(C[0],72,58,16,16);tx('L',80,62,C[3],8,'ps','center');
+ ctx.drawImage(S_.jd,36,58,30,30);ctx.drawImage(S_.hd,92,58,30,30)}
+function drawMap(){
+ const[jx,jy]=lerp(S.j);const cx=Math.max(0,Math.min(MW*T-W,Math.round(jx+8-W/2))),cy=Math.max(0,Math.min(MH*T-H,Math.round(jy+8-H/2)));
+ const x0=Math.floor(cx/T),y0=Math.floor(cy/T),blink=(fr>>5)%2;
+ for(let y=y0;y<=y0+9;y++)for(let x=x0;x<=x0+10;x++){const t=tile(x,y);let img;
+  if(t==='B'){const below=tile(x,y+1);const h=(x*7+y*13)%7;if(!isB(below))img=h===3?(blink?TL.FL1:TL.FL2):h%2?TL.F1:TL.F0;else img=h===5?TL.B2:h%3===0?TL.B1:TL.B0}
+  else if(t==='X')img=TL.P;else img=TL[t]||TL.R;
+  ctx.drawImage(img,x*T-cx,y*T-cy);
+  if(t==='B'&&isB(tile(x,y+1))){if(!isB(tile(x-1,y)))Rf(C[0],x*T-cx,y*T-cy,1,T);if(!isB(tile(x+1,y)))Rf(C[0],x*T-cx+15,y*T-cy,1,T);if(!isB(tile(x,y-1)))Rf(C[0],x*T-cx,y*T-cy,T,1)}}
+ ctx.drawImage(blink?XTREE:XTREE2,27*T-cx,16*T-cy-8,32,40);
+ const ents=[['j',S.j],['h',S.h]];if(S.meat.alive)ents.push(['m',S.meat]);
+ ents.sort((a,b)=>lerp(a[1])[1]-lerp(b[1])[1]);
+ for(const[w,e]of ents){const[px,py]=lerp(e);const bob=e.t<1&&e.t>.4?-1:0;
+  if(w==='m')ctx.drawImage(e.dir==='l'?S_.dl:S_.dr,Math.round(px-cx),Math.round(py-cy)+bob);
+  else ctx.drawImage(entSpr(w,e),Math.round(px-cx),Math.round(py-cy)+bob-2)}
+ const tg=target();if(tg){const[dx,dy]=PL[tg].d;const bx=dx*T-cx+5,by=dy*T-cy-12+(reduce?0:Math.round(Math.sin(fr/8)*2));Rf(C[0],bx-1,by-1,8,11);Rf(RED,bx,by,6,9);Rf(C[3],bx+2,by+1,2,5);Rf(C[3],bx+2,by+7,2,1)}
+ if(S.nose&&(fr>>3)%2===0){const[hx,hy]=lerp(S.h);Rf(RED,Math.round(hx-cx)+7,Math.round(hy-cy)+7,2,3)}
+ snow(C[3]);
+ if(S.banner){Rf(C[0],0,0,W,12);tx(S.banner.t,80,2,C[3],8,'sk','center')}
+ drawHud();if(S.showMap)drawMini();
+ if(S.nose){Rf(C[0],100,S.banner?14:2,56,14);Rf(RED,102,S.banner?16:4,52,10);tx('NAPKINS '+Math.ceil(S.nose.t/60),128,S.banner?17:5,C[3],8,'sk','center')}
+}
+const SHORT={rabbit:'RABBIT BOOKS',ralph:"RALPH'S",supper:'SUPPER',pianos:'PIANOS'};
+function dirText(id){const[tx_,ty]=PL[id].d;const dy=ty-S.j.y,dx=tx_-S.j.x;const parts=[];if(Math.abs(dy)>0)parts.push(Math.abs(dy)+(dy>0?'S':'N'));if(Math.abs(dx)>0)parts.push(Math.abs(dx)+(dx>0?'E':'W'));return parts.join(' ')||'HERE'}
+function arrow(x,y,id){const[tx_,ty]=PL[id].d;const dy=ty-S.j.y,dx=tx_-S.j.x;Rf(C[3],x-3,y-3,7,7);const a=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');const p={u:[[0,-2],[-1,-1],[0,-1],[1,-1],[-2,0],[-1,0],[0,0],[1,0],[2,0],[0,1],[0,2]],d:[[0,2],[-1,1],[0,1],[1,1],[-2,0],[-1,0],[0,0],[1,0],[2,0],[0,-1],[0,-2]],l:[[-2,0],[-1,-1],[-1,0],[-1,1],[0,-2],[0,-1],[0,0],[0,1],[0,2],[1,0],[2,0]],r:[[2,0],[1,-1],[1,0],[1,1],[0,-2],[0,-1],[0,0],[0,1],[0,2],[-1,0],[-2,0]]}[a];for(const[ax,ay]of p)Rf(RED,x+ax,y+ay,1,1)}
+function drawHud(){const id=target();Rf(C[0],0,133,W,11);if(!id){tx(S.f.pianos?'HOME, HAPPY':'B: MAP',80,135,C[3],8,'sk','center');return}tx('NEXT '+SHORT[id],4,135,C[3],8,'sk');const t=dirText(id);tx(t,146,135,C[2],8,'sk','right');arrow(153,138,id)}
+function drawMini(){Rf(C[0],0,0,W,H);const z=2,ox=Math.round((W-MW*z)/2),oy=14;
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=tile(x,y);const col=t==='R'?C[3]:t==='S'?C[2]:t==='P'||t==='T'||t==='X'?C[2]:C[1];Rf(col,ox+x*z,oy+y*z,z,z)}
+ for(let y=14;y<=20;y++)for(let x=24;x<=31;x++)if((x+y)%2)Rf(C[1],ox+x*z,oy+y*z,1,1);
+ const tg=target();for(const k in PL){const[x,y]=PL[k].d;const on=k===tg;if(on&&(fr>>3)%2)continue;Rf(on?RED:PL[k].t==='story'?C[0]:C[3],ox+x*z-1,oy+y*z-1,on?4:3,on?4:3)}
+ if((fr>>4)%2===0){Rf(C[0],ox+S.j.x*z-2,oy+S.j.y*z-2,6,6);Rf(C[3],ox+S.j.x*z-1,oy+S.j.y*z-1,4,4)}
+ tx('MAP',4,3,C[3],8,'ps');tx(tg?'GO TO '+SHORT[tg]:'ALL DONE',156,4,RED,8,'sk','right');
+ tx('YOU',4,24,C[3],8,'sk');Rf(C[3],6,34,4,4);tx('NEXT',4,44,C[3],8,'sk');Rf(RED,6,54,4,4);tx('B',4,100,C[2],8,'sk');tx('CLOSE',4,108,C[2],8,'sk');
+ tx('N',150,24,C[2],8,'sk');Rf(C[2],151,34,2,8);
+ if(tg)tx(PL[tg].a.split(',')[0].toUpperCase(),80,122,C[3],8,'sk','center');
+ }
+function drawBattle(){const sx=B.shake?(B.shake%2?2:-2):0;ctx.save();ctx.translate(sx,0);
+ Rf(C[3],0,0,W,H);Rf(C[2],92,40,64,8);Rf(C[2],4,86,72,6);
+ const sl=(30-B.anim)*5;
+ tx(B.d.n,6,6);tx('Lv'+B.d.lv+(B.d.boss?' BOSS':''),24,16,C[0],8,'sk');tx('ZOOMIES',6,25,C[0],8,'sk');bar(48,26,48,B.dh/B.d.hp);Rf(C[0],4,16,1,18);Rf(C[0],4,34,92,1);
+ if(!(B.dogBlink&&(B.dogBlink>>2)%2)){ctx.save();ctx.translate(96+62+sl,6);ctx.scale(-1,1);ctx.drawImage(B.d.art,0,0);ctx.restore()}
+ if(!(B.youBlink&&(B.youBlink>>2)%2))couple(6-sl,58,2,'u');
+ tx('YOU TWO',84,56);tx('VIBES',84,69,C[0],8,'sk');bar(112,70,42,B.dv/S.max);tx(String(Math.max(0,Math.round(B.dv))).padStart(2,' ')+'/'+S.max,154,80,C[0],8,'ps','right');Rf(C[0],156,66,1,25);Rf(C[0],78,90,79,1);
+ ctx.restore()}
+function drawKiss(){Rf(C[0],0,0,W,H);for(let i=0;i<9;i++){const w=36+i*10;Rf(C[1],80-w/2,26+i*9,w,9)}Rf(C[1],0,104,W,40);Rf(C[2],0,104,W,2);
+ for(let i=0;i<20;i++){Rf(C[3],i*8,134,7,10);if(i%7!==2&&i%7!==6)Rf(C[0],i*8+5,134,4,6)}
+ const l=K.lean>0?3:0;ctx.drawImage(S_.jr,44+l,72,32,32);ctx.drawImage(S_.hl,84-l,72,32,32);
+ for(const p of K.parts)ctx.drawImage(S_.heart,Math.round(p.x),Math.round(p.y));
+ tx(String(K.n).padStart(4,'0'),80,8,K.done?RED:C[3],16,'ps','center');tx('/1000 KISSES',80,27,C[2],8,'sk','center');
+ tx('PASSION x'+K.mult,8,40,C[3],8,'sk');bar(8,50,50,(K.mult-1)/9);
+ if(K.mist){const mx=K.mist.x,my=58+(reduce?0:Math.round(Math.sin(fr/6)*2));Rf(RED,mx+4,my,4,3);Rf(C[2],mx,my+3,5,4);Rf(C[2],mx+7,my+3,5,4);Rf(C[1],mx+1,my+4,3,2);Rf(C[1],mx+8,my+4,3,2);Rf(C[3],mx+4,my+6,2,2);Rf(C[3],mx+6,my+7,2,2);tx('PRESS B',mx+6,my+11,C[3],8,'sk','center')}
+ if(K.pop)tx(K.pop.t,120,40,RED,8,'ps','center');
+ tx(K.done?'1000! SMOOTH.':'TAP A, OR THE SCREEN',80,114,C[3],8,'sk','center')}
+function drawEnd(){Rf(C[3],0,0,W,H);snow(C[2]);tx('THE END',80,10,C[0],16,'ps','center');ctx.drawImage(S_.jr,48,26,32,32);ctx.drawImage(S_.hl,80,26,32,32);ctx.drawImage(S_.heart,77,22);
+ const lines=['KISSES: 1000',`DACHSHUNDS CALMED: ${S.dogs.length}/${Object.keys(DOGS).length}`,'NAPKINS: '+(S.napkins==='yes'?'DELIVERED':'SCARF, SADLY'),`VIBES: ${S.vibes}/${S.max}`];lines.forEach((l,i)=>tx(l,80,62+i*12,C[0],8,'sk','center'));
+ if((fr>>5)%2)tx('PRESS A TO PLAY AGAIN',80,124,C[1],8,'sk','center')}
+function draw(){ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=false;
+ const m=S.mode;if(m==='title')drawTitle();else if(m==='home')drawHome();else if(m==='train')drawTrain();else if(m==='map')drawMap();else if(m==='battle'&&B)drawBattle();else if(m==='kiss'&&K)drawKiss();else if(m==='end')drawEnd();else drawMap();
+ if(menu)drawMenu();else if(dlg)drawDlg()}
+
+function loop(){fr++;readInput();update();draw();prev={...held};requestAnimationFrame(loop)}
+
+/* ---------- page UI ---------- */
+const STEPS=[['started','Leave Williamsburg home'],['started','Take the L to 1st Av'],['rabbit','Drinks and a battle at The Rabbit Books and Bar'],['ralph',"Napkin dash at Ralph's"],['supper','Dinner at Supper'],['pianos','Beat Muzu, then 1000 kisses at Pianos'],['home','Home on the L']];
+const $=id=>document.getElementById(id);
+function syncUI(){$('goal').textContent=goalText();let nowSet=false;$('steps').innerHTML=STEPS.map(([k,l])=>{const d=!!S.f[k];let c=d?'done':'';if(!d&&!nowSet&&S.f.started){c='now';nowSet=true}return`<li class="${c}">${l}</li>`}).join('');
+ const ids=Object.keys(DOGS);$('dogn').textContent=S.dogs.length+'/'+ids.length;$('dogs').innerHTML=ids.map(k=>`<li class="${S.dogs.includes(k)?'got':''}">${S.dogs.includes(k)?DOGS[k].n:'???'}</li>`).join('');
+ if(sel)showPlace(sel)}
+function syncPos(){const me=$('me');if(me){me.setAttribute('cx',S.j.x*10+5);me.setAttribute('cy',S.j.y*10+5)}}
+
+const svg=$('map');
+function buildMap(){let s='<rect width="380" height="520" fill="#0f1b11"/>';
+ for(const a of AV){const y0=a.from?(a.from-1)*10:0;s+=`<rect x="${a.x*10-10}" y="${y0}" width="30" height="${520-y0}" fill="#203327"/><line x1="${a.x*10+5}" y1="${y0}" x2="${a.x*10+5}" y2="520" stroke="#2f4a37" stroke-width="2"/>`}
+ for(const t of ST){if(t.y===16){s+=`<rect x="0" y="150" width="240" height="30" fill="#203327"/><rect x="320" y="150" width="60" height="30" fill="#203327"/>`}else s+=`<rect x="0" y="${t.y*10-10}" width="380" height="30" fill="#203327"/>`}
+ s+='<rect x="240" y="140" width="80" height="70" fill="#1e3a1c" rx="3"/><text x="280" y="178" font-size="8" fill="#9bbc0f" text-anchor="middle" font-family="Silkscreen,monospace">TOMPKINS SQ</text>';
+ for(const t of ST)s+=`<text x="60" y="${t.y*10+8}" font-size="7.5" fill="#a3b694" font-family="Silkscreen,monospace">${t.n}</text>`;
+ for(const a of AV){if(!a.from)s+=`<text transform="translate(${a.x*10+8} 60) rotate(-90)" font-size="7.5" fill="#a3b694" font-family="Silkscreen,monospace">${a.n}</text>`;const lb=a.from?a.n:a.s;if(lb)s+=`<text transform="translate(${a.x*10+8} ${a.from?505:505}) rotate(-90)" font-size="7.5" fill="#a3b694" font-family="Silkscreen,monospace">${lb}</text>`}
+ const path=[[10,1],[12,1],[12,8],[22,8],[24,6],[22,8],[22,14],[20,14],[22,14],[22,30],[27,28],[22,30],[22,36],[18,36],[18,45],[20,45]].map(([x,y])=>`${x*10+5},${y*10+5}`).join(' ');
+ s+=`<polyline points="${path}" fill="none" stroke="#ff5a66" stroke-width="2.5" stroke-dasharray="5 4" stroke-linejoin="round" opacity=".8"/>`;
+ for(const k in PL){const p=PL[k];const[x,y]=p.d;const st=p.t==='story';s+=`<g class="pin" data-id="${k}" role="button" tabindex="0" aria-label="${p.n}"><circle cx="${x*10+5}" cy="${y*10+5}" r="${st?8:6.5}" fill="${st?'#ff5a66':p.t==='snack'?'#e8f1d2':'#9bbc0f'}" stroke="#0b130c" stroke-width="2"/>${st?`<text x="${x*10+5}" y="${y*10+8.5}" font-size="9" font-weight="700" text-anchor="middle" fill="#2a0a0e" font-family="DM Sans,sans-serif" pointer-events="none">${p.no}</text>`:''}</g>`}
+ s+='<circle id="me" r="6" fill="#fff" stroke="#ff5a66" stroke-width="3" pointer-events="none"/>';
+ svg.innerHTML=s;syncPos();
+ svg.querySelectorAll('.pin').forEach(g=>{g.addEventListener('click',()=>showPlace(g.dataset.id));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPlace(g.dataset.id)}})});
+ const order=['lstop','rabbit','ralph','supper','pianos','tree','veselka','katz','russ','candy'];
+ $('plist').innerHTML=order.map(k=>`<li><button type="button" data-id="${k}"><span>${PL[k].t==='story'?PL[k].no+'. ':''}${PL[k].n}</span><small>${PL[k].t==='story'?'The date':PL[k].t==='snack'?'Snack stop':'Side quest'}</small></button></li>`).join('');
+ $('plist').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>showPlace(b.dataset.id)))}
+let sel=null;
+const GM='https://www.google.com/maps/';
+const where=id=>id==='lstop'?'1 Av station, L train, New York, NY':id==='tree'?'Tompkins Square Park, New York, NY':PL[id].n+', '+PL[id].a.split(' at ')[0].split(', between')[0]+', New York, NY';
+const gq=id=>GM+'search/?api=1&query='+encodeURIComponent(where(id));
+const HOME='Bedford Av station, L train, Brooklyn, NY';
+$('g1').href=GM+'dir/?api=1&travelmode=transit&origin='+encodeURIComponent(HOME)+'&destination='+encodeURIComponent(where('lstop'));
+$('g2').href=GM+'dir/?api=1&travelmode=walking&origin='+encodeURIComponent(where('lstop'))+'&destination='+encodeURIComponent(where('pianos'))+'&waypoints='+['rabbit','ralph','supper'].map(k=>encodeURIComponent(where(k))).join('%7C');
+$('g3').href=GM+'dir/?api=1&travelmode=transit&origin='+encodeURIComponent(where('pianos'))+'&destination='+encodeURIComponent(HOME);
+function status(id){const p=PL[id];if(p.t==='snack')return S.f['ate_'+id]?['Snacked','']:['Snack stop',''];if(p.t==='side')return S.dogs.includes(p.dog)?['Calmed','']:['Optional side quest',''];const done={lstop:S.f.started,rabbit:S.f.rabbit,ralph:S.f.ralph,supper:S.f.supper,pianos:S.f.pianos}[id];if(done)return['Done',''];return id===(target()||'lstop')?['Up next','next']:['Later tonight','']}
+function showPlace(id){sel=id;const p=PL[id];$('dl').hidden=false;$('dmap').href=gq(id);$('dwalk').href=GM+'dir/?api=1&travelmode=walking&destination='+encodeURIComponent(where(id));$('dn').textContent=p.n;$('da').textContent=p.a;$('dw').textContent=p.what;const[st,cl]=status(id);const tg=$('ds');tg.textContent=st;tg.className='tag '+cl;svg.querySelectorAll('.pin').forEach(g=>g.classList.toggle('sel',g.dataset.id===id));$('plist').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.id===id))}
+
+const CREW=[
+ {n:'Wren',r:'Product manager',s:'hd',lead:1,p:'Set the plan. Cut save files, kept the nosebleed. Owns what ships tonight.'},
+ {n:'Juno',r:'Product designer',s:'jd',p:'Drew every sprite and the handheld around them. Four greens, one red, no exceptions.'},
+ {n:'Tilemap',r:'Engineer agent',s:'robot',p:'Laid out 1st Ave to Ludlow, block by block, on a 16 pixel grid.'},
+ {n:'Battle',r:'Engineer agent',s:'robot',p:'Balanced five dachshunds, Muzu included, so nobody wins on belly rubs alone.'},
+ {n:'Script',r:'Engineer agent',s:'robot',p:'Wrote every line, including the one about the rotisserie chicken.'},
+ {n:'QA',r:'Engineer agent',s:'robot',p:'Plays it on a 375 pixel phone and a 1440 pixel laptop before anything ships.'}];
+$('crewgrid').innerHTML=CREW.map((c,i)=>`<article class="card${c.lead?' lead':''}"><canvas width="16" height="16" data-i="${i}" aria-hidden="true"></canvas><div class="role">${c.r}</div><h3>${c.n}</h3><p>${c.p}</p></article>`).join('');
+document.querySelectorAll('.card canvas').forEach(cn=>{const c=CREW[cn.dataset.i];const x=cn.getContext('2d');x.fillStyle=C[3];x.fillRect(0,0,16,16);x.drawImage(S_[c.s],0,0)});
+
+
+const gate=$('gate');let gOK=false;try{gOK=sessionStorage.getItem('mr-in')==='1'}catch(e){}
+if(gOK)gate.hidden=true;else setTimeout(()=>$('gpw').focus(),50);
+$('gform').addEventListener('submit',async e=>{e.preventDefault();const v=$('gpw').value.toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();let h='';try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(err){}
+ if(h==='6b6d33f066acb2121fb3b3341d438417dd5dfce39ee3c0e34f5d7f65bc25c1e7'){gate.hidden=true;try{sessionStorage.setItem('mr-in','1')}catch(err){}}else{$('gerr').textContent='Nope. Try again.';$('gpw').select()}});
+function save(){}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S.f.started?{f:S.f,v:S.vibes,d:S.dogs,n:S.napkins,j:[S.j.x,S.j.y,S.j.dir],h:[S.h.x,S.h.y],end:S.mode==='end'}:{});
+function boot(d){try{if(d&&d.f&&d.f.started){S.f=d.f;S.vibes=d.v;S.dogs=d.d||[];S.napkins=d.n;S.j=ent(d.j[0],d.j[1],d.j[2]||'d');S.h=ent(d.h[0],d.h[1],'d');S.mode=d.end?'end':'map'}}catch(e){S=fresh()}
+ buildMap();syncUI();
+ const go=()=>requestAnimationFrame(loop);
+ Promise.race([Promise.all([document.fonts.load('8px "Press Start 2P"'),document.fonts.load('8px Silkscreen')]),new Promise(r=>setTimeout(r,1500))]).then(go,go)}
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body>
+</html>
